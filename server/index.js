@@ -1,8 +1,14 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const { createClient } = require("redis");
+
 const app = express();
 const port = 3000;
+
+const client = createClient();
+client.on("error", (err) => console.log("Redis Client Error", err));
+await client.connect();
 
 const weatherApiUrl =
   "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/";
