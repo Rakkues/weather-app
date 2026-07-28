@@ -3,6 +3,7 @@ import "./App.css";
 
 function App() {
   const [cityName, setCityName] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [weatherData, setWeatherData] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -20,6 +21,7 @@ function App() {
       setWeatherData(json);
     } catch (error) {
       console.error("Error fetching weather: ", error);
+      setErrorMessage("Location not found");
     } finally {
       setLoading(false);
     }
@@ -36,10 +38,10 @@ function App() {
   return (
     <>
       <h1>Weather</h1>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="city-form">
         <input
           type="text"
-          placeholder="Input city name/code..."
+          placeholder="Input city name..."
           value={cityName}
           onChange={(event) => setCityName(event.target.value)}
         />
@@ -69,7 +71,7 @@ function WeatherCard({ weather }) {
   return (
     <div className="weather-card">
       <div className="card-header">
-        <h2 className="city-name">{weather.address}</h2>
+        <h2 className="city-name">{weather.resolvedAddress.toUpperCase()}</h2>
         <h1 className="temperature">{currentConditions.temp}°C</h1>
         <p className="temp-feels-like">
           feels like {currentConditions.feelslike}°C
@@ -79,11 +81,11 @@ function WeatherCard({ weather }) {
       <div className="card-body">
         <div className="row">
           <p className="label">Humidity</p>
-          <p className="value">{currentConditions.humidity}</p>
+          <p className="value">{currentConditions.humidity}%</p>
         </div>
         <div className="row">
           <p className="label">Visibility</p>
-          <p className="value">{currentConditions.visibility}</p>
+          <p className="value">{currentConditions.visibility} km</p>
         </div>
       </div>
     </div>

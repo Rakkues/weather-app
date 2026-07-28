@@ -7,6 +7,16 @@
   align-items: center;
 }
 
+.city-form {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem;
+}
+
+.city-form * {
+  padding: 0.5rem 1rem;
+}
+
 .weather-card {
   border: 1px solid white;
   border-radius: 15px;
