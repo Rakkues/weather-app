@@ -1,51 +1,93 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "./App.css";
 
 function App() {
+  const [cityName, setCityName] = useState("");
   const [weatherData, setWeatherData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    async function fetchWeather() {
-      try {
-        const response = await fetch("http://localhost:3000");
-        const json = await response.json();
-        setWeatherData(json);
-      } catch (error) {
-        console.error("Error fetching weather: ", error);
-      } finally {
-        setLoading(false);
-      }
+  async function fetchWeather(cityName) {
+    try {
+      const data = { cityName: cityName };
+
+      const response = await fetch("http://localhost:3000", {
+        method: "post",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const json = await response.json();
+      setWeatherData(json);
+    } catch (error) {
+      console.error("Error fetching weather: ", error);
+    } finally {
+      setLoading(false);
     }
+  }
 
-    fetchWeather();
-  }, []);
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!cityName.trim()) return;
 
-  if (loading) return <div>Loading...</div>;
-  if (!weatherData) return <div>Failed to load weather data.</div>;
+    setLoading(true);
+    await fetchWeather(cityName);
+  }
 
   return (
     <>
       <h1>Weather</h1>
       <form onSubmit={handleSubmit}>
-        <input type="text" placeholder="Input city code..." />
-        <button type="submit">Send</button>
+        <input
+          type="text"
+          placeholder="Input city name/code..."
+          value={cityName}
+          onChange={(event) => setCityName(event.target.value)}
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? "Loading..." : "Send"}
+        </button>
       </form>
-      <WeatherCard weather={weatherData}></WeatherCard>
+
+      {loading ? (
+        <div>Loading weather data...</div>
+      ) : weatherData ? (
+        <WeatherCard weather={weatherData} />
+      ) : (
+        <p className="placeholder-text">
+          Enter a city name to search for weather.
+        </p>
+      )}
     </>
   );
 }
 
 function WeatherCard({ weather }) {
+  if (!weather || !weather.currentConditions) return null;
+
+  const currentConditions = weather.currentConditions;
+
   return (
-    <div className="weatherCard">
-      <h2 className="cityName">{weather.address}</h2>
-      <h1 className="temperature">{weather.currentConditions.temp}</h1>
-      <h3 className="weather">{weather.currentConditions.conditions}</h3>
+    <div className="weather-card">
+      <div className="card-header">
+        <h2 className="city-name">{weather.address}</h2>
+        <h1 className="temperature">{currentConditions.temp}°C</h1>
+        <p className="temp-feels-like">
+          feels like {currentConditions.feelslike}°C
+        </p>
+        <h3 className="weather">{currentConditions.conditions}</h3>
+      </div>
+      <div className="card-body">
+        <div className="row">
+          <p className="label">Humidity</p>
+          <p className="value">{currentConditions.humidity}</p>
+        </div>
+        <div className="row">
+          <p className="label">Visibility</p>
+          <p className="value">{currentConditions.visibility}</p>
+        </div>
+      </div>
     </div>
   );
 }
-
-function handleSubmit() {}
 
 export default App;
