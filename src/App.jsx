@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import './App.css'
+import { useState, useEffect } from "react";
+import "./App.css";
 
 function App() {
   const [weatherData, setWeatherData] = useState(null);
@@ -27,19 +27,25 @@ function App() {
   return (
     <>
       <h1>Weather</h1>
+      <form onSubmit={handleSubmit}>
+        <input type="text" placeholder="Input city code..." />
+        <button type="submit">Send</button>
+      </form>
       <WeatherCard weather={weatherData}></WeatherCard>
     </>
-  )
+  );
 }
 
-function WeatherCard({weather}) {
+function WeatherCard({ weather }) {
   return (
-    <div className='weatherCard'>
-      <h2 className='cityName'>{weather.city}</h2>
-      <h1 className='temperature'>{weather.temperature}</h1>
-      <h3 className='weather'>{weather.weather}</h3>
+    <div className="weatherCard">
+      <h2 className="cityName">{weather.address}</h2>
+      <h1 className="temperature">{weather.currentConditions.temp}</h1>
+      <h3 className="weather">{weather.currentConditions.conditions}</h3>
     </div>
-  )
+  );
 }
 
-export default App
+function handleSubmit() {}
+
+export default App;
