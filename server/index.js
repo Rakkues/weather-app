@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import { rateLimit } from "express-rate-limit";
 import cors from "cors";
 import { createClient } from "redis";
 
@@ -10,13 +11,23 @@ const weatherApiUrl =
 const app = express();
 const port = 3000;
 
+// Rate limit
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 100, // Limit each IP to 100 requests per `window` (here, per 15 minutes).
+  standardHeaders: "draft-8", // draft-6: `RateLimit-*` headers; draft-7 & draft-8: combined `RateLimit` header
+  legacyHeaders: false, // Disable the `X-RateLimit-*` headers.
+  ipv6Subnet: 56, // Set to 60 or 64 to be less aggressive, or 52 or 48 to be more aggressive
+  // store: ... , // Redis, Memcached, etc. See below.
+});
+app.use(limiter);
+app.use(cors());
+app.use(express.json());
+
 // Redis
 const client = createClient();
 client.on("error", (err) => console.log("Redis Client Error", err));
 await client.connect();
-
-app.use(cors());
-app.use(express.json());
 
 app.post("/", async (req, res) => {
   try {
@@ -39,7 +50,11 @@ app.post("/", async (req, res) => {
       res.json(weatherData);
     }
   } catch (error) {
-    res.status(500).json({ error: "Failed to fetch weather data" });
+    console.error("Route error: ", error.message);
+    const statusCode = error.status || 500;
+    res
+      .status(statusCode)
+      .json({ error: error.message || "Failed to fetch weather data" });
   }
 });
 
@@ -52,6 +67,17 @@ async function fetchWeather(cityName) {
     const response = await fetch(
       `${weatherApiUrl}${cityName}?unitGroup=metric&key=${process.env.visualCrossingApi}&include=current`,
     );
+
+    if (!response.ok) {
+      const errorData = await response.text();
+      const error = new Error(
+        `Weather API error (${response.status}): ${response.statusText}`,
+      );
+      error.status = response.status;
+      error.details = errorData;
+      throw error;
+    }
+
     return await response.json();
   } catch (error) {
     console.error("Error fetching weather from API: ", error);

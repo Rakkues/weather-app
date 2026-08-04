@@ -7,9 +7,9 @@ function App() {
   const [weatherData, setWeatherData] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  async function fetchWeather(cityName) {
+  async function fetchWeather(city) {
     try {
-      const data = { cityName: cityName };
+      const data = { city: city };
 
       const response = await fetch("http://localhost:3000", {
         method: "post",
